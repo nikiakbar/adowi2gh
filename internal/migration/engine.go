@@ -205,6 +205,8 @@ func (e *Engine) processWorkItem(ctx context.Context, workItem *models.WorkItem)
 
 	e.logger.Info("Processing work item", "id", workItem.ID, "title", workItem.GetTitle())
 
+	time.Sleep(2500 * time.Millisecond) // Respect Search API rate limit
+
 	// Check if issue already exists
 	existingIssues, err := e.githubClient.SearchIssues(ctx, workItem.ID)
 	if err != nil {
@@ -226,6 +228,7 @@ func (e *Engine) processWorkItem(ctx context.Context, workItem *models.WorkItem)
 	if err != nil {
 		return fmt.Errorf("failed to create GitHub issue: %w", err)
 	}
+	time.Sleep(2 * time.Second) // Add delay after creating an issue
 	if e.config.IncludeComments {
 		if err := e.processComments(ctx, workItem, createdIssue.Number); err != nil {
 			e.logger.Warn("Failed to migrate comments for work item", "id", workItem.ID, "error", err)
@@ -262,6 +265,7 @@ func (e *Engine) processComments(ctx context.Context, workItem *models.WorkItem,
 		if err := e.githubClient.CreateIssueComment(ctx, issueNumber, &comment); err != nil {
 			return fmt.Errorf("failed to create comment: %w", err)
 		}
+		time.Sleep(2 * time.Second)
 	}
 
 	return nil
